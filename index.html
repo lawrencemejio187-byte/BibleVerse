@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bible Verse Viewer</title>
+
+<style>
+
+body {
+    margin: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #f5f7fa, #c3cfe2);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+
+.container {
+    background: rgba(255, 255, 255, 0.95);
+    padding: 40px;
+    width: 400px;
+    border-radius: 20px;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+    text-align: center;
+    transition: transform 0.3s;
+}
+
+.container:hover {
+    transform: translateY(-5px);
+}
+
+
+h1 {
+    color: #333;
+    margin-bottom: 10px;
+}
+
+.subtitle {
+    color: #666;
+    font-size: 14px;
+    margin-bottom: 25px;
+}
+
+
+.verse-box {
+    min-height: 100px;
+    background: #f0f4f8;
+    border-left: 5px solid #4ca1af;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+    font-size: 16px;
+    color: #444;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    transition: background 0.3s, transform 0.3s;
+}
+
+.verse-box.fade {
+    animation: fadeIn 0.6s;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px);}
+    to { opacity: 1; transform: translateY(0);}
+}
+
+
+button {
+    background: #4ca1af;
+    color: white;
+    border: none;
+    padding: 12px 25px;
+    font-size: 16px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background 0.3s, transform 0.2s;
+}
+
+button:hover {
+    background: #10253a;
+    transform: scale(1.05);
+}
+
+
+.counter {
+    margin-top: 15px;
+    color: #888;
+    font-size: 13px;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Bible Verse</h1>
+    <p class="subtitle">...</p>
+
+    <div class="verse-box" id="verse">
+        Click the button to start reading.
+    </div>
+
+    <button onclick="showVerse()">Next Verse</button>
+
+    <div class="counter" id="counter">
+        Verse: 0
+    </div>
+</div>
+
+<script>
+let verses = [
+"Genesis 1:1 - In the beginning God created the heavens and the earth.",
+"Genesis 1:27 - God created mankind in his image; in the image of God he created them.",
+"Genesis 2:18 - It is not good for the man to be alone; I will make a helper suited to him.",
+"Genesis 9:13 - I set my bow in the clouds to serve as a sign of the covenant.",
+"Genesis 12:2 - I will make of you a great nation, and I will bless you.",
+"Exodus 3:14 - God said to Moses, 'I am who I am.'",
+"Exodus 14:14 - The Lord will fight for you; you have only to keep still.",
+"Exodus 20:3 - You shall not have other gods besides me.",
+"Exodus 20:12 - Honor your father and your mother.",
+"Exodus 20:13 - You shall not kill.",
+"Exodus 20:15 - You shall not steal.",
+"Exodus 20:16 - You shall not bear false witness.",
+"Leviticus 19:18 - You shall love your neighbor as yourself.",
+"Numbers 6:24 - The Lord bless you and keep you.",
+"Deuteronomy 6:5 - You shall love the Lord your God with all your heart.",
+"Deuteronomy 31:6 - Be strong and steadfast; have no fear.",
+"Joshua 1:9 - Be strong and courageous; do not be afraid.",
+"Ruth 1:16 - Where you go I will go, and where you lodge I will lodge.",
+"1 Samuel 16:7 - Not as man sees does God see.",
+"2 Samuel 22:31 - God’s way is unerring; the promise of the Lord is fire-tried.",
+"Nehemiah 8:10 - The joy of the Lord must be your strength.",
+"Esther 4:14 - Perhaps you have come to royal dignity for such a time as this.",
+"Job 1:21 - The Lord gave and the Lord has taken away.",
+"Job 19:25 - I know that my Redeemer lives.",
+"Psalm 1:1 - Blessed is the one who does not walk in the counsel of the wicked.",
+"Psalm 23:1 - The Lord is my shepherd; there is nothing I shall want.",
+"Psalm 23:4 - Even though I walk through the valley of darkness, I fear no evil.",
+"Psalm 27:1 - The Lord is my light and my salvation; whom should I fear?",
+"Psalm 34:9 - Fear the Lord, you his holy ones.",
+"Psalm 37:4 - Take delight in the Lord.",
+"Psalm 46:1 - God is our refuge and our strength.",
+"Psalm 51:12 - A clean heart create for me, O God.",
+"Psalm 91:2 - My refuge and fortress, my God in whom I trust.",
+"Psalm 100:5 - For the Lord is good; his mercy endures forever.",
+"Psalm 119:105 - Your word is a lamp for my feet.",
+"Proverbs 3:5 - Trust in the Lord with all your heart.",
+"Proverbs 3:6 - In all your ways be mindful of him.",
+"Proverbs 4:23 - With all vigilance guard your heart.",
+"Proverbs 16:3 - Entrust your works to the Lord.",
+"Ecclesiastes 3:1 - There is an appointed time for everything.",
+"Song of Songs 8:7 - Love is strong as death.",
+"Isaiah 9:5 - For a child is born to us, a son is given us.",
+"Isaiah 26:3 - With firm purpose you maintain peace.",
+"Isaiah 40:31 - Those who hope in the Lord will renew their strength.",
+"Isaiah 41:10 - Do not fear: I am with you.",
+"Isaiah 43:2 - When you pass through the waters, I will be with you.",
+"Isaiah 53:5 - By his wounds we were healed.",
+"Jeremiah 29:11 - I know well the plans I have for you.",
+"Jeremiah 31:3 - I have loved you with an everlasting love.",
+"Lamentations 3:22 - The Lord’s mercy is not exhausted.",
+"Ezekiel 36:26 - I will give you a new heart.",
+"Daniel 3:17 - Our God whom we serve can save us.",
+"Hosea 6:6 - For it is love that I desire, not sacrifice.",
+"Joel 2:28 - I will pour out my spirit upon all flesh.",
+"Amos 5:24 - Let justice surge like water.",
+"Micah 6:8 - What the Lord requires: act justly, love mercy, walk humbly.",
+"Nahum 1:7 - The Lord is good, a refuge on the day of distress.",
+"Habakkuk 3:19 - God the Lord is my strength.",
+"Zephaniah 3:17 - The Lord your God is in your midst.",
+"Zechariah 4:6 - Not by might, nor by power, but by my spirit.",
+"Malachi 3:10 - Bring the whole tithe into the storehouse.",
+
+"Matthew 5:3 - Blessed are the poor in spirit.",
+"Matthew 5:9 - Blessed are the peacemakers.",
+"Matthew 5:14 - You are the light of the world.",
+"Matthew 5:16 - Let your light shine before others.",
+"Matthew 6:9 - Our Father who art in heaven.",
+"Matthew 6:33 - Seek first the kingdom of God.",
+"Matthew 7:7 - Ask and it will be given to you.",
+"Matthew 11:28 - Come to me, all you who labor.",
+"Matthew 22:37 - You shall love the Lord your God.",
+"Matthew 28:19 - Go and make disciples of all nations.",
+
+"Mark 10:27 - For human beings it is impossible, but not for God.",
+"Mark 12:30 - You shall love the Lord your God with all your heart.",
+
+"Luke 1:37 - Nothing will be impossible for God.",
+"Luke 6:31 - Do to others as you would have them do to you.",
+"Luke 11:9 - Ask and you will receive.",
+"Luke 18:27 - What is impossible for human beings is possible for God.",
+
+"John 1:1 - In the beginning was the Word.",
+"John 3:16 - For God so loved the world.",
+"John 4:24 - God is Spirit.",
+"John 8:12 - I am the light of the world.",
+"John 10:10 - I came so that they might have life.",
+"John 11:25 - I am the resurrection and the life.",
+"John 14:6 - I am the way and the truth and the life.",
+"John 15:5 - I am the vine, you are the branches.",
+
+"Acts 1:8 - You will receive power when the Holy Spirit comes upon you.",
+"Acts 4:12 - There is no salvation through anyone else.",
+
+"Romans 3:23 - All have sinned and are deprived of the glory of God.",
+"Romans 5:8 - God proves his love for us.",
+"Romans 6:23 - The wages of sin is death.",
+"Romans 8:28 - All things work for good for those who love God.",
+"Romans 10:9 - If you confess with your mouth that Jesus is Lord.",
+
+"1 Corinthians 13:4 - Love is patient, love is kind.",
+"2 Corinthians 5:17 - Whoever is in Christ is a new creation.",
+"Galatians 5:22 - The fruit of the Spirit is love, joy, peace.",
+"Ephesians 2:8 - By grace you have been saved through faith.",
+"Ephesians 6:11 - Put on the armor of God.",
+"Philippians 4:6 - Have no anxiety at all.",
+"Philippians 4:13 - I can do all things through him who strengthens me.",
+"Colossians 3:23 - Whatever you do, do from the heart.",
+"1 Thessalonians 5:16 - Rejoice always.",
+"1 Thessalonians 5:18 - In all circumstances give thanks.",
+"2 Timothy 1:7 - God did not give us a spirit of cowardice.",
+"Hebrews 11:1 - Faith is the realization of what is hoped for.",
+"James 1:5 - If any of you lacks wisdom, ask God.",
+"1 Peter 5:7 - Cast all your worries upon him.",
+"1 John 4:7 - Beloved, let us love one another.",
+"1 John 4:18 - Perfect love drives out fear.",
+"Revelation 3:20 - Behold, I stand at the door and knock.",
+"Revelation 22:13 - I am the Alpha and the Omega."
+];
+
+let index = 0;
+
+function showVerse() {
+    const verseBox = document.getElementById("verse");
+    verseBox.classList.remove("fade");  
+    void verseBox.offsetWidth;          
+    verseBox.classList.add("fade");     
+
+    verseBox.innerText = verses[index % verses.length];
+    index++;
+    document.getElementById("counter").innerText = "Verse: " + index;
+}
+</script>
+
+</body>
+</html>
